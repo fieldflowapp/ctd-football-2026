@@ -79,5 +79,9 @@ jobs:
         run: |
           set -euo pipefail
           BASE="https://fieldflowapp.github.io/ctd-football-2026/"
-          curl -fsSL "$BASE/js/app.js?v=20260923-english1" | grep -q "loadTournament"
-          curl -fsSL "$BASE/js/api.js?v=20260922-logos3" | grep -q "getPublic"
+          APP_JS="$(mktemp)"
+          API_JS="$(mktemp)"
+          curl -fsSL "$BASE/js/app.js?v=20260923-english1" -o "$APP_JS"
+          curl -fsSL "$BASE/js/api.js?v=20260922-logos3" -o "$API_JS"
+          grep -q "loadTournament" "$APP_JS"
+          grep -q "getPublic" "$API_JS"
