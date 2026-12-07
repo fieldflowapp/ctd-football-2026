@@ -1,7 +1,28 @@
-# FieldFlow unified tournament apps
+# Field Flow unified tournament apps
 
-Public: `/ctd-football-2026/fieldflow/`
-Admin: `/ctd-football-2026/fieldflow/admin/`
+Permanent public entry: `https://fieldflowapp.github.io/ctd-football-2026/fieldflow/`
+App name: **Field Flow**. Use this same entry for all future tournament links,
+new installations and the permanent QR. The public app always launches at the
+catalogue; choosing an event does not create a separate app installation.
+
+The **Administradores** button opens **FF Admin** at
+`https://fieldflowapp.github.io/ctd-football-2026/fieldflow/admin/`.
+Keep both manifest IDs, scopes and launch URLs stable across seasons.
+
+## Adding a tournament
+
+1. Configure the event's scoring engine, data and tournament-specific permissions.
+2. Register a unique slug and its sport, edition, public URL and verified admin
+   authorization source in `fieldflow_tournament_catalog`.
+3. Publish the catalogue row when ready. Set `published_at` to the actual time of
+   publication; the central app lists newly published events first.
+4. Refresh `catalogue.json`, the public offline directory snapshot, in the same
+   release. Check the public view and the intended admin account before sharing.
+
+New tournaments use the central apps; do not introduce per-event PWA identities
+or replacement public entry URLs. Original engine URLs remain internal viewer
+destinations and compatible bookmarks. Do not redirect them back to the catalogue:
+that would make an embedded tournament load its own parent app.
 
 ## Current integration
 
@@ -48,7 +69,7 @@ failure blocks opening a tournament until assignments can be verified.
 
 ## PWA and deployments
 
-Two stable manifest identities: FieldFlow (white official icon), FF Admin (blue).
+Two stable manifest identities: Field Flow (white official icon), FF Admin (blue).
 Installation is user-confirmed. Existing per-event installations retain their
 identities; use these central URLs for new installations and the permanent QR.
 Do not promise silent OS-level replacement of previously installed apps.

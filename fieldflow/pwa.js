@@ -9,7 +9,7 @@ for(const button of document.querySelectorAll('[data-install]'))button.addEventL
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   document.getElementById('install-instructions').textContent=ios
     ? 'Abre esta página en Safari. Toca Compartir y luego Agregar a inicio. Así tendrás acceso directo desde tu pantalla de inicio.'
-    : 'En el menú de tu navegador busca Instalar aplicación o Agregar a pantalla de inicio. Si aún no aparece, puedes seguir usando FieldFlow desde esta página.';
+    : 'En el menú de tu navegador busca Instalar aplicación o Agregar a pantalla de inicio. Si aún no aparece, puedes seguir usando Field Flow desde esta página.';
   document.getElementById('install-help').showModal();
 });
 document.querySelector('[data-close-install]')?.addEventListener('click',()=>document.getElementById('install-help').close());

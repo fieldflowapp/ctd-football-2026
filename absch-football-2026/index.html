@@ -85,7 +85,7 @@ window.addEventListener('beforeinstallprompt',e=>{
   if(p&&typeof p.catch==='function') p.catch(closeIntro);
 })();
 </script>
-<div class="ff-watermark" aria-hidden="true"><img src="https://fieldflowapp.github.io/ctd-football-2026/assets/fieldflow-login.webp" alt=""></div>
+<div class="ff-watermark" aria-hidden="true"><img src="https://fieldflowapp.github.io/ctd-football-2026/assets/fieldflow-logo.png" alt=""></div>
 <div class="app"><div id="root"><div class="loading">Loading tournament…</div></div><footer class="site-footer">© 2026 Craighouse School · Powered by <b>FieldFlow</b></footer></div>
 <nav class="bottom"><button class="active" data-tab="fixture">⚽<br>Fixture</button><button data-tab="standings">▦<br>Standings</button><button data-tab="groups">👥<br>Groups</button><button data-pdf="bases">📄<br>Rules</button></nav>
 <script>
@@ -121,6 +121,7 @@ if('serviceWorker' in navigator && window.top===window.self){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 }
 (function(){
+  if(window.top!==window.self)return;
   const banner=document.getElementById('pwaInstallBanner'),btn=document.getElementById('pwaInstallBtn'),close=document.getElementById('pwaInstallClose'),txt=document.getElementById('pwaInstallText');
   if(!banner||!btn||!close||!txt)return;
   const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;

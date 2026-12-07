@@ -1,8 +1,8 @@
 {
   "id":"/ctd-football-2026/fieldflow/",
-  "name":"FieldFlow",
-  "short_name":"FieldFlow",
-  "description":"Todos los torneos FieldFlow en un solo lugar.",
+  "name":"Field Flow",
+  "short_name":"Field Flow",
+  "description":"Todos los torneos Field Flow en un solo lugar.",
   "lang":"es-CL",
   "start_url":"./",
   "scope":"./",

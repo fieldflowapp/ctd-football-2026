@@ -128,7 +128,7 @@ export function openFrame(t,admin=false,{push=true}={}) {
     frame.src=target;frame.dataset.slug=t.slug;
   }
   if(push)history.pushState({torneo:t.slug},'',`?torneo=${encodeURIComponent(t.slug)}`);
-  document.title=`${t.name} · ${admin?'FF Admin':'FieldFlow'}`;
+  document.title=`${t.name} · ${admin?'FF Admin':'Field Flow'}`;
   $('frame-back').focus();
 }
 export function closeFrame({push=true,admin=false}={}) {
@@ -136,5 +136,5 @@ export function closeFrame({push=true,admin=false}={}) {
   $('viewer').hidden=true;$('catalogue').hidden=false;
   document.body.classList.remove('viewing');
   if(push)history.pushState({},'',location.pathname);
-  document.title=admin?'FF Admin · Mis torneos':'FieldFlow · Torneos';
+  document.title=admin?'FF Admin · Mis torneos':'Field Flow · Torneos';
 }

@@ -301,6 +301,7 @@ if('serviceWorker' in navigator && window.top===window.self){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 }
 (function(){
+  if(window.top!==window.self)return;
   const banner=document.getElementById('pwaInstallBanner'),btn=document.getElementById('pwaInstallBtn'),close=document.getElementById('pwaInstallClose'),txt=document.getElementById('pwaInstallText');
   if(!banner||!btn||!close||!txt)return;
   const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
