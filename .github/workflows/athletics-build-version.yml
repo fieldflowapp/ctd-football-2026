@@ -4,8 +4,12 @@ on:
   push:
     branches:
       - main
-    paths-ignore:
-      - 'fieldflow-athletics-app/version.json'
+    paths:
+      - 'fieldflow-athletics-app/**'
+      - 'intercolour-athletics-*/**'
+      - 'intercolour-athletics-*.html'
+      - 'photo-finish*/**'
+      - '!fieldflow-athletics-app/version.json'
 
 permissions:
   contents: write
