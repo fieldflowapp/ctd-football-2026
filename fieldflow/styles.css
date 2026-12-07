@@ -20,3 +20,5 @@
 .viewing .topbar .top-actions{grid-column:3;grid-row:1;justify-self:end;min-width:0;gap:6px}
 .viewing .topbar .brand>div,.viewing .topbar [data-install],.viewing .topbar .account,.viewing .topbar #public-link{display:none}
 .viewer iframe{display:block;width:100%;height:calc(100dvh - var(--viewer-header-height,56px));border:0;background:#f4f6f8}
+
+.tournament-back .back-arrow{display:block;width:24px;height:24px;flex:0 0 24px}
