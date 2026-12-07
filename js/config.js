@@ -19,5 +19,6 @@ window.CTD_CONFIG = {
 
 window.CTD_SUPABASE = supabase.createClient(
   window.CTD_CONFIG.SUPABASE_URL,
-  window.CTD_CONFIG.SUPABASE_PUBLISHABLE_KEY
+  window.CTD_CONFIG.SUPABASE_PUBLISHABLE_KEY,
+  {auth:{storageKey:'fieldflow-tournaments-auth-v1',persistSession:true,autoRefreshToken:true}}
 );

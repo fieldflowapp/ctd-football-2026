@@ -117,7 +117,7 @@ if(tab==='rules')body='<div class="section"><h2>Rules</h2><div class="rule"><b>O
 return body}
 function bind(){document.querySelectorAll('[data-comp]').forEach(b=>b.onclick=()=>{comp=b.dataset.comp;render()});const fs=document.getElementById('fixtureSchool');if(fs)fs.onchange=()=>{fixtureSchool=fs.value;render()};document.querySelectorAll('.bottom button').forEach(b=>{if(b.dataset.pdf==='bases'){b.classList.remove('active');b.onclick=()=>window.open('https://drive.google.com/file/d/1rKRQyQ5b0Nasm9emUwUt06eF7KKr6Gxf/view?usp=drivesdk','_blank','noopener');return}b.classList.toggle('active',b.dataset.tab===tab);b.onclick=()=>{tab=b.dataset.tab;render();scrollTo(0,0)}})}
 load();setInterval(load,30000);
-if('serviceWorker' in navigator){
+if('serviceWorker' in navigator && window.top===window.self){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 }
 (function(){
@@ -152,4 +152,5 @@ if('serviceWorker' in navigator){
   close.addEventListener('click',hide);
   window.addEventListener('appinstalled',()=>{window.__pwaInstallEvent=null;hide()});
 })();
-</script></body></html>
+</script><script src="https://fieldflowapp.github.io/ctd-football-2026/fieldflow/navigation.js" data-mode="public"></script>
+</body></html>

@@ -27,12 +27,12 @@ input,select,textarea,button{font:inherit}.login input{width:100%;padding:12px;b
 <div id="summary" class="summary"></div><div id="flash" class="hidden"></div><div id="list"></div>
 </section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../../fieldflow/vendor/supabase.js"></script>
 <script>
 const API="https://qhsvvlcgwdmxxappplzh.supabase.co/functions/v1/ctd-volleyball-2026-api";
 const SUPABASE_URL="https://qhsvvlcgwdmxxappplzh.supabase.co";
 const SUPABASE_KEY="sb_publishable_AzlSdUYiNA5DM7BXGOe5OA_M8wrJGoO";
-const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:'fieldflow-tournaments-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const $=id=>document.getElementById(id);let DATA=null;let SESSION=null;let AUTH=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));const t=x=>String(x||"").slice(0,5);
 function flash(msg,bad=false){const e=$("flash");e.textContent=msg;e.className="flash"+(bad?" err":"");setTimeout(()=>e.classList.add("hidden"),2500)}
@@ -52,6 +52,7 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();const emai
 $("refresh").addEventListener("click",()=>load().catch(e=>flash(e.message,true)));
 $("logout").addEventListener("click",async()=>{await sb.auth.signOut();SESSION=null;AUTH=null;DATA=null;$("panel").classList.add("hidden");$("login").classList.remove("hidden")});
 $("cat").addEventListener("change",render);$("state").addEventListener("change",render);
-sb.auth.onAuthStateChange((_event,session)=>{SESSION=session;if(session)enterAdmin(session);else{$("panel").classList.add("hidden");$("login").classList.remove("hidden")}});
+sb.auth.onAuthStateChange((event,session)=>{SESSION=session;if(session&&event==='TOKEN_REFRESHED')return;if(session)setTimeout(()=>enterAdmin(session),0);else{AUTH=null;DATA=null;$("panel").classList.add("hidden");$("login").classList.remove("hidden")}});
 (async()=>{const {data:{session}}=await sb.auth.getSession();if(session)await enterAdmin(session)})();
-</script></body></html>
+</script><script src="https://fieldflowapp.github.io/ctd-football-2026/fieldflow/navigation.js" data-mode="admin"></script>
+</body></html>

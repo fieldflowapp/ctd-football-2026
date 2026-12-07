@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es-CL"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff"><meta name="description" content="Todos los torneos FieldFlow. Encuentra fixtures, equipos, resultados y clasificaciones de Rugby, Volleyball, Hockey y Football.">
+<meta name="application-name" content="FieldFlow"><meta name="apple-mobile-web-app-title" content="FieldFlow"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>FieldFlow · Torneos</title>
+<link rel="icon" href="./icons/public-192.png"><link rel="apple-touch-icon" href="./icons/public-180.png"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css">
+</head><body>
+<a class="skip" href="#catalogue">Ir a los torneos</a>
+<header class="topbar"><a class="brand" href="./" aria-label="FieldFlow, inicio"><img src="./icons/public-192.png" alt=""><div><span class="wordmark">FieldFlow</span><small>Sports Management</small></div></a><div class="top-actions"><button class="btn" data-install type="button">Instalar app</button><a class="btn primary" href="./admin/">Administradores →</a></div></header>
+<main id="catalogue" class="wrap">
+  <section class="intro"><div><div class="eyebrow">El deporte, conectado</div><h1>Todos los torneos.<br><span>Un solo lugar.</span></h1><p class="lead">Encuentra tu torneo, consulta los partidos y acompaña a tu equipo. La temporada sigue aquí, incluso después del último encuentro.</p></div><div class="intro-stat"><strong id="total-count">—</strong><span>torneos para explorar</span></div></section>
+  <div id="notice" role="status" class="notice" hidden></div>
+  <section class="filters" aria-label="Buscar torneos"><div id="sports" class="sport-filters"><button class="sport-button" data-sport="" aria-pressed="true">Todos</button><button class="sport-button" data-sport="rugby" aria-pressed="false">Rugby</button><button class="sport-button" data-sport="volleyball" aria-pressed="false">Volleyball</button><button class="sport-button" data-sport="hockey" aria-pressed="false">Hockey</button><button class="sport-button" data-sport="football" aria-pressed="false">Football</button></div><div class="filter-tools"><label class="search-box"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar torneo o institución" aria-label="Buscar torneo o institución" autocomplete="off"></label><select id="year" class="year-select" aria-label="Temporada"><option value="">Todos los años</option></select></div></section>
+  <div class="section-heading"><h2 id="list-heading">Explora los torneos</h2><small>Últimos publicados primero</small></div>
+  <section id="tournaments" class="grid" aria-label="Torneos" aria-live="polite"><div class="loading"><div class="loader"></div>Cargando torneos…</div></section>
+  <footer class="footer"><span>© FieldFlow · Sports Management System</span><a href="https://fieldflow.cl/" target="_blank" rel="noopener">Conoce FieldFlow →</a></footer>
+</main>
+<section id="viewer" class="viewer" aria-label="Torneo seleccionado" hidden><nav class="viewer-bar"><button id="frame-back" class="btn" type="button">← Torneos</button><div class="viewer-title"><strong id="frame-name"></strong><small id="frame-context"></small></div><a id="frame-external" class="btn viewer-external" target="_blank" rel="noopener">Abrir aparte →</a></nav><iframe id="tournament-frame" title="Torneo" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals"></iframe></section>
+<dialog id="install-help" class="install-dialog"><h2>FieldFlow en tu dispositivo</h2><p id="install-instructions"></p><button class="btn primary" data-close-install type="button">Entendido</button></dialog>
+<noscript><p class="wrap notice">Activa JavaScript para explorar el catálogo de torneos.</p></noscript>
+<script type="module" src="./public.js"></script><script type="module" src="./pwa.js" data-mode="public"></script>
+</body></html>

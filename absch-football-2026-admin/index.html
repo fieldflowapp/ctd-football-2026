@@ -116,16 +116,18 @@ main{max-width:1500px;margin:auto;padding:12px}.panel{display:none}.panel.active
 <section id="print" class="panel"><div class="top"><h2>Print Match Cards</h2></div><div class="toolbar"><select id="pcat"><option value="">All categories</option><option>7th</option><option>Junior</option></select><select id="pcomp"><option value="">All competitions</option><option>A</option><option>B/C</option></select><select id="pfield"><option value="">All fields</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select><select id="ptime"><option value="">All time blocks</option></select></div><div class="print-actions"><button class="btn primary" onclick="window.print()">Print Selected Cards</button></div><div id="printGrid" class="print-grid"></div></section>
 <section id="logs" class="panel"><div class="top"><h2>Change Log</h2><div class="sp"></div><button class="btn secondary" onclick="loadLogs()">Refresh</button></div><div id="logList"></div></section>
 </main></div><div id="modal"></div><div id="toast" class="toast hidden"></div>
+<script src="../fieldflow/vendor/supabase.js"></script>
 <script>
-const URL='https://qhsvvlcgwdmxxappplzh.supabase.co',KEY='sb_publishable_AzlSdUYiNA5DM7BXGOe5OA_M8wrJGoO';
+const SB_URL='https://qhsvvlcgwdmxxappplzh.supabase.co',KEY='sb_publishable_AzlSdUYiNA5DM7BXGOe5OA_M8wrJGoO';
+const FF_AUTH=supabase.createClient(SB_URL,KEY,{auth:{storageKey:'fieldflow-tournaments-auth-v1',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 let TOKEN='',USER_EMAIL='',USER_ROLE='',D={settings:null,entries:[],matches:[],logs:[]};let E=new Map();
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tm=v=>String(v||'').slice(0,5),entry=id=>E.get(id),name=(id,s)=>entry(id)?.display_name||s||'TBD',school=(id,s)=>entry(id)?.school_name||s||'TBD',teamLabel=id=>entry(id)?.team_label||'';
 function toast(x,b=false){const el=$('toast');el.textContent=x;el.style.background=b?'#a52e2e':'#061722';el.classList.remove('hidden');setTimeout(()=>el.classList.add('hidden'),2500)}
-async function authFetch(path,opt={}){opt.headers={...(opt.headers||{}),apikey:KEY,'Content-Type':'application/json'};return fetch(URL+path,opt)}
-async function api(table,query='',opt={}){opt.headers={...(opt.headers||{}),apikey:KEY,Authorization:'Bearer '+TOKEN,'Content-Type':'application/json',Prefer:'return=representation'};const r=await fetch(URL+'/rest/v1/'+table+query,opt);if(!r.ok)throw new Error(await r.text());const txt=await r.text();return txt?JSON.parse(txt):[]}
+async function authFetch(path,opt={}){opt.headers={...(opt.headers||{}),apikey:KEY,'Content-Type':'application/json'};return fetch(SB_URL+path,opt)}
+async function api(table,query='',opt={}){opt.headers={...(opt.headers||{}),apikey:KEY,Authorization:'Bearer '+TOKEN,'Content-Type':'application/json',Prefer:'return=representation'};const r=await fetch(SB_URL+'/rest/v1/'+table+query,opt);if(!r.ok)throw new Error(await r.text());const txt=await r.text();return txt?JSON.parse(txt):[]}
 async function getRole(){
-  const r=await fetch(URL+'/rest/v1/rpc/absch_football_my_role',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+TOKEN,'Content-Type':'application/json'}});
+  const r=await fetch(SB_URL+'/rest/v1/rpc/absch_football_my_role',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+TOKEN,'Content-Type':'application/json'}});
   if(!r.ok)return null;
   const v=await r.json();
   return typeof v==='string'?v:null;
@@ -136,12 +138,13 @@ async function login(){
   if(!email||!p){$('loginErr').textContent='Enter email and password.';$('loginErr').classList.remove('hidden');return}
   btn.disabled=true;btn.textContent='Signing in…';
   try{
-    const r=await authFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:p})});
-    const j=await r.json();
-    if(!r.ok||!j.access_token)throw new Error(j?.msg||j?.message||'Invalid login credentials');
+    const {data,error}=await FF_AUTH.auth.signInWithPassword({email,password:p});
+    if(error)throw error;
+    const j=data.session;
+    if(!j?.access_token)throw new Error('Invalid login credentials');
     TOKEN=j.access_token;USER_EMAIL=(j.user?.email||email).toLowerCase();USER_ROLE=await getRole();
     if(!USER_ROLE)throw new Error('This Supabase user is not enabled for this tournament.');
-    sessionStorage.setItem('absch_token',TOKEN);sessionStorage.setItem('absch_email',USER_EMAIL);
+    $('password').value='';
     $('login').classList.add('hidden');$('app').classList.remove('hidden');applyRole();await loadAll();
   }catch(err){
     sessionStorage.removeItem('absch_token');
@@ -151,18 +154,24 @@ async function login(){
     btn.disabled=false;btn.textContent='Secure Login';
   }
 }
-$('loginBtn').onclick=login;$('password').onkeydown=e=>{if(e.key==='Enter')login()};$('logout').onclick=()=>{sessionStorage.clear();location.reload()};
+$('loginBtn').onclick=login;$('password').onkeydown=e=>{if(e.key==='Enter')login()};$('logout').onclick=async()=>{await FF_AUTH.auth.signOut({scope:'local'});sessionStorage.removeItem('absch_token');sessionStorage.removeItem('absch_email');location.reload()};
 async function boot(){
-  TOKEN=sessionStorage.getItem('absch_token')||'';if(!TOKEN)return;
+  const {data:{session}}=await FF_AUTH.auth.getSession();
+  TOKEN=session?.access_token||'';if(!TOKEN)return;
   try{
     const r=await authFetch('/auth/v1/user',{headers:{Authorization:'Bearer '+TOKEN}});
     const u=await r.json();
-    if(!r.ok||!u?.email){sessionStorage.clear();return}
+    if(!r.ok||!u?.email){TOKEN='';return}
     USER_EMAIL=String(u.email).toLowerCase();USER_ROLE=await getRole();
-    if(!USER_ROLE){sessionStorage.clear();return}
+    if(!USER_ROLE){TOKEN='';return}
     $('login').classList.add('hidden');$('app').classList.remove('hidden');applyRole();await loadAll()
-  }catch(e){sessionStorage.clear()}
+  }catch(e){TOKEN=''}
 }
+FF_AUTH.auth.onAuthStateChange((event,session)=>{
+  TOKEN=session?.access_token||'';
+  if(event==='SIGNED_OUT'){$('app').classList.add('hidden');$('login').classList.remove('hidden');USER_EMAIL='';USER_ROLE='';D={settings:null,entries:[],matches:[],logs:[]};E.clear();}
+  else if(event==='SIGNED_IN')setTimeout(()=>boot(),0);
+});
 function applyRole(){
   $('roleChip').textContent=(USER_ROLE==='owner'?'SUPREME ADMIN · ':'ADMIN · ')+USER_EMAIL;
   document.querySelectorAll('[data-owner-only]').forEach(el=>el.classList.toggle('hidden',USER_ROLE!=='owner'));
@@ -232,7 +241,7 @@ window.saveMatch=async id=>{
      const p={start_time:$('mt').value+':00',field_number:Number($('mf').value),venue_name:$('mv').value.trim(),status:$('ms').value,home_entry_id:$('mh').value||null,away_entry_id:$('ma').value||null,home_source:$('mhs').value.trim()||null,away_source:$('mas').value.trim()||null,home_score:resultPayload.p_home_score,away_score:resultPayload.p_away_score,home_yellow:resultPayload.p_home_yellow,away_yellow:resultPayload.p_away_yellow,home_red:resultPayload.p_home_red,away_red:resultPayload.p_away_red,referee_name:resultPayload.p_referee_name||null,notes:resultPayload.p_notes||null,updated_at:new Date().toISOString()};
      await api('absch_football_matches','?id=eq.'+id,{method:'PATCH',body:JSON.stringify(p)});await log('match',id,old,{...old,...p});
    }else{
-     const r=await fetch(URL+'/rest/v1/rpc/absch_football_update_match_result',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+TOKEN,'Content-Type':'application/json'},body:JSON.stringify(resultPayload)});
+     const r=await fetch(SB_URL+'/rest/v1/rpc/absch_football_update_match_result',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+TOKEN,'Content-Type':'application/json'},body:JSON.stringify(resultPayload)});
      if(!r.ok)throw new Error(await r.text());
    }
    toast('Match saved');closeM();await loadAll()
@@ -288,7 +297,7 @@ document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementByI
 boot();
 </script><footer class="site-footer">© 2026 Craighouse School · Powered by <b>FieldFlow</b></footer>
 <script>
-if('serviceWorker' in navigator){
+if('serviceWorker' in navigator && window.top===window.self){
   window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));
 }
 (function(){
@@ -324,4 +333,5 @@ if('serviceWorker' in navigator){
   window.addEventListener('appinstalled',()=>{window.__pwaInstallEvent=null;hide()});
 })();
 </script>
+<script src="https://fieldflowapp.github.io/ctd-football-2026/fieldflow/navigation.js" data-mode="admin"></script>
 </body></html>

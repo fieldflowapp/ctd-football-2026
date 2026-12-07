@@ -1,0 +1,106 @@
+export const CONFIG = Object.freeze({
+  url: 'https://qhsvvlcgwdmxxappplzh.supabase.co',
+  key: 'sb_publishable_AzlSdUYiNA5DM7BXGOe5OA_M8wrJGoO',
+  storageKey: 'fieldflow-tournaments-auth-v1',
+});
+export const SPORTS = Object.freeze({rugby:'Rugby',volleyball:'Volleyball',hockey:'Hockey',football:'Football'});
+export const STATUS = Object.freeze({upcoming:'Próximo',live:'En curso',finished:'Finalizado',available:'Disponible'});
+export const $ = id => document.getElementById(id);
+export const normalize = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function publicationTime(value){
+  const milliseconds=Date.parse(value);
+  if(!Number.isFinite(milliseconds))return 0;
+  // Postgres timestamps can distinguish publications within one millisecond.
+  const tail=String(value).match(/\.\d{3}(\d{1,3})/);
+  return milliseconds*1000 + Number(tail?tail[1].padEnd(3,'0'):0);
+}
+export function sortCatalog(rows) {
+  return [...rows].sort((a,b) => publicationTime(b.published_at)-publicationTime(a.published_at) || a.slug.localeCompare(b.slug));
+}
+export function filterCatalog(rows,{sport='',year='',query=''}={}) {
+  const term=normalize(query.trim());
+  return sortCatalog(rows).filter(t => (!sport || t.sport===sport) && (!year || String(t.edition_year)===String(year)) &&
+    (!term || normalize([t.name,t.organizer,t.venue,SPORTS[t.sport],t.edition_year].join(' ')).includes(term)));
+}
+export function entryRoute(rows,requested) {
+  if (requested && rows.some(t=>t.slug===requested)) return requested;
+  return rows.length===1 ? rows[0].slug : null;
+}
+export function safeTournamentURL(value,{admin=false}={}) {
+  try {
+    const u=new URL(value);
+    if(u.protocol!=='https:' || u.username || u.password) return null;
+    if(u.origin==='https://fieldflowapp.github.io') return u.href;
+    if(!admin && u.origin==='https://script.google.com' && u.pathname.endsWith('/exec')) return u.href;
+  } catch {}
+  return null;
+}
+export function dateLabel(t) {
+  if(!t.starts_on) return `Edición ${t.edition_year}`;
+  const fmt=value=>new Intl.DateTimeFormat('es-CL',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(value+'T12:00:00Z'));
+  return t.ends_on && t.ends_on!==t.starts_on ? `${fmt(t.starts_on)} — ${fmt(t.ends_on)}` : fmt(t.starts_on);
+}
+export function element(tag,classes,text) {
+  const el=document.createElement(tag);
+  if(classes)el.className=classes;
+  if(text!==undefined)el.textContent=text;
+  return el;
+}
+export function createCard(t,{admin=false,onOpen}={}) {
+  const card=element('article',`tournament-card sport-${t.sport}`);
+  card.dataset.slug=t.slug;
+  const top=element('div','card-top');
+  const badge=element('span',`status status-${t.status}`,STATUS[t.status]||'Disponible');
+  top.append(element('span','sport-label',SPORTS[t.sport]||t.sport),badge);
+  const emblem=element('div','card-emblem');
+  if(t.logo_url && safeTournamentLogo(t.logo_url)) {
+    const img=new Image(); img.src=t.logo_url;img.alt=t.organizer;img.loading='lazy';
+    img.addEventListener('error',()=>{
+      if(t.logo_url.endsWith('/schools/craighouse-school.jpg'))img.src=new URL('../assets/logo-ch-reducido.webp',import.meta.url).href;
+      else {img.remove();emblem.textContent=initials(t.organizer);}
+    },{once:true});
+    emblem.append(img);
+  } else emblem.textContent=initials(t.organizer);
+  const heading=element('h3','',t.name);
+  const info=element('div','card-info');
+  info.append(element('p','organizer',t.organizer),element('p','event-date',dateLabel(t)));
+  if(t.venue)info.append(element('p','venue',t.venue));
+  const button=element('a','card-link',admin?'Administrar torneo':'Ver torneo');
+  button.href=`?torneo=${encodeURIComponent(t.slug)}`;
+  button.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();onOpen(t);});
+  const arrow=element('span','','→');arrow.setAttribute('aria-hidden','true');button.append(arrow);
+  const foot=element('div','card-foot');
+  foot.append(element('span','',admin?roleLabel(t.role):`Temporada ${t.edition_year}`),button);
+  card.append(top,emblem,heading,info,foot);
+  return card;
+}
+export function initials(name){return String(name).split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toUpperCase();}
+export function roleLabel(role){return ({super_admin:'Administrador general',owner:'Director del torneo',admin:'Administrador',scorer:'Resultados',viewer:'Consulta'})[role]||'Acceso autorizado';}
+function safeTournamentLogo(value){
+  try {const u=new URL(value);return u.protocol==='https:' && ['qhsvvlcgwdmxxappplzh.supabase.co','fieldflowapp.github.io'].includes(u.hostname);}catch{return false;}
+}
+export function openFrame(t,admin=false,{push=true}={}) {
+  const target=safeTournamentURL(admin?t.admin_url:t.public_url,{admin});
+  if(!target)throw new Error('El enlace de este torneo todavía no está disponible.');
+  const frame=$('tournament-frame');
+  $('frame-name').textContent=t.name;
+  $('frame-context').textContent=`${SPORTS[t.sport]} · ${t.organizer}`;
+  $('frame-external').href=target;
+  $('catalogue').hidden=true;
+  $('viewer').hidden=false;
+  document.body.classList.add('viewing');
+  if(frame.dataset.slug!==t.slug) {
+    frame.title=`${admin?'Administración':'Torneo'} · ${t.name}`;
+    frame.src=target;frame.dataset.slug=t.slug;
+  }
+  if(push)history.pushState({torneo:t.slug},'',`?torneo=${encodeURIComponent(t.slug)}`);
+  document.title=`${t.name} · ${admin?'FF Admin':'FieldFlow'}`;
+  $('frame-back').focus();
+}
+export function closeFrame({push=true,admin=false}={}) {
+  $('tournament-frame').src='about:blank';delete $('tournament-frame').dataset.slug;
+  $('viewer').hidden=true;$('catalogue').hidden=false;
+  document.body.classList.remove('viewing');
+  if(push)history.pushState({},'',location.pathname);
+  document.title=admin?'FF Admin · Mis torneos':'FieldFlow · Torneos';
+}
