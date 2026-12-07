@@ -4,7 +4,25 @@ export const CONFIG = Object.freeze({
   storageKey: 'fieldflow-tournaments-auth-v1',
 });
 export const SPORTS = Object.freeze({rugby:'Rugby',volleyball:'Volleyball',hockey:'Hockey',football:'Football'});
-export const STATUS = Object.freeze({upcoming:'Próximo',live:'En curso',finished:'Finalizado',available:'Disponible'});
+export const STATUS = Object.freeze({upcoming:'Próximo',live:'En vivo',finished:'Finalizado',available:'Disponible'});
+const SPORT_SYMBOLS = Object.freeze({
+  rugby:[
+    ['ellipse',{cx:12,cy:12,rx:10,ry:6,transform:'rotate(-35 12 12)'}],
+    ['path',{d:'M8 12h8M9 10v4M12 10v4M15 10v4',transform:'rotate(-35 12 12)'}],
+  ],
+  volleyball:[
+    ['circle',{cx:12,cy:12,r:9}],
+    ['path',{d:'M12 3c3.5 3.3 4.2 7.1 2.1 11.1M20.2 16c-4.6 1.2-8.3-.4-10.9-3.6M4 16.1c.9-4.5 3.6-7.2 7.8-8.1M6.3 5.1c3.7 1.4 6 3.8 7.2 7.4M20.8 10.1c-3.5 1.6-5.7 4.3-6.7 8.3M8.5 20.3c.5-3.9-.3-7.1-2.4-9.4'}],
+  ],
+  hockey:[
+    ['path',{d:'M16 3 6.4 17.2c-1.2 1.8-.5 3.8 1.3 4.1 1.4.3 2.5-.3 3.5-1.8l2-3.1M13.9 6.2l2.3 1.5'}],
+    ['circle',{cx:18.3,cy:18.5,r:2.3}],
+  ],
+  football:[
+    ['circle',{cx:12,cy:12,r:9}],
+    ['path',{d:'m12 7 4.8 3.5L15 16H9l-1.8-5.5L12 7Zm0 0V3m4.8 7.5L20.5 9M15 16l2.5 3.3M9 16l-2.5 3.3m.7-8.8L3.5 9'}],
+  ],
+});
 export const $ = id => document.getElementById(id);
 export const normalize = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function publicationTime(value){
@@ -46,12 +64,28 @@ export function element(tag,classes,text) {
   if(text!==undefined)el.textContent=text;
   return el;
 }
+function sportLabel(sport){
+  const label=element('span','sport-label');
+  if(SPORT_SYMBOLS[sport]){
+    const ns='http://www.w3.org/2000/svg';
+    const icon=document.createElementNS(ns,'svg');
+    for(const [name,value] of Object.entries({class:'sport-icon',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))icon.setAttribute(name,value);
+    for(const [tag,attributes] of SPORT_SYMBOLS[sport]){
+      const shape=document.createElementNS(ns,tag);
+      for(const [name,value] of Object.entries(attributes))shape.setAttribute(name,String(value));
+      icon.append(shape);
+    }
+    label.append(icon);
+  }
+  label.append(element('span','',SPORTS[sport]||sport));
+  return label;
+}
 export function createCard(t,{admin=false,onOpen}={}) {
   const card=element('article',`tournament-card sport-${t.sport}`);
   card.dataset.slug=t.slug;
   const top=element('div','card-top');
   const badge=element('span',`status status-${t.status}`,STATUS[t.status]||'Disponible');
-  top.append(element('span','sport-label',SPORTS[t.sport]||t.sport),badge);
+  top.append(sportLabel(t.sport),badge);
   const emblem=element('div','card-emblem');
   if(t.logo_url && safeTournamentLogo(t.logo_url)) {
     const img=new Image(); img.src=t.logo_url;img.alt=t.organizer;img.loading='lazy';
