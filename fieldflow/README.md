@@ -5,7 +5,7 @@ App name: **Field Flow**. Use this same entry for all future tournament links,
 new installations and the permanent QR. The public app always launches at the
 catalogue; choosing an event does not create a separate app installation.
 
-The **Administradores** button opens **FF Admin** at
+The **Admin** button opens **FF Admin** at
 `https://fieldflowapp.github.io/ctd-football-2026/fieldflow/admin/`.
 Keep both manifest IDs, scopes and launch URLs stable across seasons.
 
@@ -37,6 +37,12 @@ that would make an embedded tournament load its own parent app.
   explicitly select a tournament. No assignments gives an explanatory empty state.
 - Existing tournament views run inside the common app with a persistent back /
   switch-tournament bar. Their scoring engines, records and original URLs remain.
+- Browser Back returns from a tournament to the catalogue, including shared links
+  and automatic admin entry. Set an iframe's destination before attaching it;
+  navigating an attached blank iframe adds an unwanted blank history entry.
+- Public tabs in CDA Rugby, CTD Football, CTD Volleyball and ABSCH Football keep
+  native Back/Forward history through `tournament-navigation.js`. Cross-origin
+  archives keep the browser's normal internal navigation.
 - The older Apps Script Intercolour archives are public integrations. Their
   original administration has not been replaced with Supabase authentication.
 
@@ -86,6 +92,11 @@ deployments passing before announcing the central app.
 ## Verification
 
 `node --test tests/fieldflow.test.mjs`
+
+`python tests/fieldflow_navigation_browser.py` verifies native Back/Forward,
+shared links, reloads, internal tabs and both admin assignment flows with mocked
+authentication and APIs. Set `FIELDFLOW_TEST_CHROMIUM` to a Chromium executable
+when the default Playwright browser is unavailable.
 
 Database checks must cover anonymous access; no assigned tournament; one CDA-only
 editor; a Football-only editor assigned to two tournaments; and owner access.

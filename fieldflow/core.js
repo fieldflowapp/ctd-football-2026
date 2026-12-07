@@ -1,3 +1,5 @@
+import {attachTournamentNavigation} from './tournament-navigation.js';
+
 export const CONFIG = Object.freeze({
   url: 'https://qhsvvlcgwdmxxappplzh.supabase.co',
   key: 'sb_publishable_AzlSdUYiNA5DM7BXGOe5OA_M8wrJGoO',
@@ -116,22 +118,46 @@ function safeTournamentLogo(value){
 export function openFrame(t,admin=false,{push=true}={}) {
   const target=safeTournamentURL(admin?t.admin_url:t.public_url,{admin});
   if(!target)throw new Error('El enlace de este torneo todavía no está disponible.');
-  const frame=$('tournament-frame');
+  let frame=$('tournament-frame');
+  const requested=new URLSearchParams(location.search).get('torneo');
+  const route=`?torneo=${encodeURIComponent(t.slug)}`;
+  // Shared links and automatic admin entry also need a catalogue to go back to.
+  if(!history.state?.fieldflow && requested===t.slug){
+    history.replaceState({fieldflow:true},'',location.pathname);
+    history.pushState({fieldflow:true,torneo:t.slug},'',route);
+  }else if(push || requested!==t.slug){
+    if(!history.state?.fieldflow)history.replaceState({fieldflow:true},'',location.pathname);
+    history.pushState({fieldflow:true,torneo:t.slug},'',route);
+  }
   $('catalogue').hidden=true;
   $('viewer').hidden=false;
   document.body.classList.add('viewing');
   if(frame.dataset.slug!==t.slug) {
-    frame.title=`${admin?'Administración':'Torneo'} · ${t.name}`;
-    frame.src=target;frame.dataset.slug=t.slug;
+    // Set src before attaching a new frame: its initial navigation replaces the
+    // initial blank document instead of adding it to the browser's Back stack.
+    const next=frame.cloneNode(false);
+    next.title=`${admin?'Administración':'Torneo'} · ${t.name}`;
+    next.src=target;next.dataset.slug=t.slug;
+    next.addEventListener('load',()=>attachTournamentNavigation(next,{admin}));
+    frame.replaceWith(next);frame=next;
+    // Attach at DOM readiness, without waiting for images or videos to finish.
+    const deadline=performance.now()+15000;
+    function connectNavigation(){
+      if(next.isConnected && !attachTournamentNavigation(next,{admin}) && performance.now()<deadline)requestAnimationFrame(connectNavigation);
+    }
+    connectNavigation();
   }
-  if(push)history.pushState({torneo:t.slug},'',`?torneo=${encodeURIComponent(t.slug)}`);
   document.title=`${t.name} · ${admin?'FF Admin':'Field Flow'}`;
   $('frame-back').focus();
 }
 export function closeFrame({push=true,admin=false}={}) {
-  $('tournament-frame').src='about:blank';delete $('tournament-frame').dataset.slug;
+  if(push && new URLSearchParams(location.search).has('torneo'))history.pushState({fieldflow:true},'',location.pathname);
+  const frame=$('tournament-frame');
+  if(frame.dataset.slug){
+    const next=frame.cloneNode(false);next.src='about:blank';delete next.dataset.slug;
+    frame.replaceWith(next);
+  }
   $('viewer').hidden=true;$('catalogue').hidden=false;
   document.body.classList.remove('viewing');
-  if(push)history.pushState({},'',location.pathname);
   document.title=admin?'FF Admin · Mis torneos':'Field Flow · Torneos';
 }
