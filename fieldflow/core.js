@@ -117,9 +117,6 @@ export function openFrame(t,admin=false,{push=true}={}) {
   const target=safeTournamentURL(admin?t.admin_url:t.public_url,{admin});
   if(!target)throw new Error('El enlace de este torneo todavía no está disponible.');
   const frame=$('tournament-frame');
-  $('frame-name').textContent=t.name;
-  $('frame-context').textContent=`${SPORTS[t.sport]} · ${t.organizer}`;
-  $('frame-external').href=target;
   $('catalogue').hidden=true;
   $('viewer').hidden=false;
   document.body.classList.add('viewing');

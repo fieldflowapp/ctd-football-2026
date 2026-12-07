@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow"><meta name="application-name" content="FF Admin"><meta name="apple-mobile-web-app-title" content="FF Admin"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>FF Admin · Mis torneos</title><link rel="icon" href="../icons/admin-192.png"><link rel="apple-touch-icon" href="../icons/admin-180.png"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="../styles.css">
 </head><body class="admin">
-<header class="topbar"><a class="brand" href="./" aria-label="FF Admin, inicio"><img src="../icons/admin-192.png" alt=""><div><span class="wordmark">FF Admin</span><small>Tournament Control</small></div></a><div class="top-actions"><span id="account-email" class="account" hidden></span><button class="btn" data-install type="button">Instalar</button><a class="btn" href="../" id="public-link">Público →</a><button id="logout" class="btn" type="button" hidden>Salir</button></div></header>
+<header class="topbar"><button id="frame-back" class="btn tournament-back" type="button" aria-label="Volver a los torneos">← Torneo</button><a class="brand" href="./" aria-label="FF Admin, inicio"><img src="../icons/admin-192.png" alt=""><div><span class="wordmark">FF Admin</span><small>Tournament Control</small></div></a><div class="top-actions"><span id="account-email" class="account" hidden></span><button class="btn" data-install type="button">Instalar</button><a class="btn" href="../" id="public-link">Público →</a><button id="logout" class="btn" type="button" hidden>Salir</button></div></header>
 <main id="catalogue" class="wrap">
   <div id="notice" role="status" class="notice" hidden></div>
   <section id="boot" class="loading"><div class="loader"></div>Comprobando tu sesión…</section>
@@ -19,7 +19,7 @@
   </section>
   <footer class="footer"><span>FieldFlow · Administración de torneos</span><span>Rugby · Volleyball · Hockey · Football</span></footer>
 </main>
-<section id="viewer" class="viewer" aria-label="Administración del torneo" hidden><nav class="viewer-bar"><button id="frame-back" class="btn" type="button">← Mis torneos</button><div class="viewer-title"><strong id="frame-name"></strong><small id="frame-context"></small></div><a id="frame-external" class="btn viewer-external" target="_blank" rel="noopener">Abrir aparte →</a></nav><iframe id="tournament-frame" title="Administración del torneo" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals"></iframe></section>
+<section id="viewer" class="viewer" aria-label="Administración del torneo" hidden><iframe id="tournament-frame" title="Administración del torneo" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals"></iframe></section>
 <dialog id="install-help" class="install-dialog"><h2>FF Admin en tu dispositivo</h2><p id="install-instructions"></p><button class="btn primary" data-close-install type="button">Entendido</button></dialog>
 <noscript><p class="wrap notice">Activa JavaScript para utilizar FF Admin.</p></noscript>
 <script src="../vendor/supabase.js"></script><script type="module" src="./admin.js"></script><script type="module" src="../pwa.js" data-mode="admin"></script>
