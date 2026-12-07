@@ -2,7 +2,8 @@ const CACHE=SETTINGS.name+'-'+SETTINGS.version;
 const scope=new URL(self.registration.scope);
 const shell=new URL('./index.html',scope).href;
 const assets=new Set(SETTINGS.files.map(path=>new URL(path,scope).href));
-self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([...assets])));});
+// Refresh HTTP caches so a new shell version cannot retain older scripts.
+self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([...assets].map(url=>new Request(url,{cache:'reload'})))));});
 self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith(SETTINGS.name+'-') && key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));
 });
@@ -18,7 +19,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith((async()=>{
     const cache=await caches.open(CACHE);
     try{
-      const response=await fetch(request);
+      const response=await fetch(request,{cache:'no-cache'});
       if(response.ok)await cache.put(navigation?shell:plain.href,response.clone());
       return response;
     }catch(error){
