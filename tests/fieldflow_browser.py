@@ -43,9 +43,9 @@ def session():
             'expires_at': int(time.time()) + 3600, 'token_type': 'bearer', 'user': USER}
 
 
-def create_context(browser, assignments=(), logged_in=False, mobile=False, fail_permissions=False):
+def create_context(browser, assignments=(), logged_in=False, mobile=False, fail_permissions=False, touch=False):
     ctx = browser.new_context(viewport={'width': 390 if mobile else 1440, 'height': 844 if mobile else 1000},
-                              device_scale_factor=1, service_workers='block')
+                              device_scale_factor=1, service_workers='block', is_mobile=touch, has_touch=touch)
     errors = []
     state = {'assignments': list(assignments), 'signed_in': logged_in, 'fail_permissions': fail_permissions}
     rows = []

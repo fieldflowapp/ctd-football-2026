@@ -22,3 +22,47 @@
 .viewer iframe{display:block;width:100%;height:calc(100dvh - var(--viewer-header-height,56px));border:0;background:#f4f6f8}
 
 .tournament-back .back-arrow{display:block;width:24px;height:24px;flex:0 0 24px}
+
+/* Touch-first app surfaces; intentional pinch zoom remains available. */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:contain}
+html{scroll-padding-top:88px}
+.topbar{position:sticky;top:0;z-index:40}
+button,input,select,textarea,[role="button"]{touch-action:manipulation}
+button{-webkit-user-select:none;user-select:none}
+.search-box input,.year-select,.field input{font-size:16px;min-height:44px}
+.btn,.sport-button,.card-link{min-height:44px}
+.brand{min-height:44px}
+.password-wrap button{top:2px;bottom:2px;min-height:44px}
+.viewing{height:var(--app-height,100dvh)}
+.viewer iframe{height:calc(var(--app-height,100dvh) - var(--viewer-header-height,56px))}
+.login-layout{min-height:calc(var(--app-height,100dvh) - 160px)}
+@media(max-width:700px){
+  html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+  .topbar{height:calc(64px + env(safe-area-inset-top,0px));padding:calc(10px + env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px))}
+  .top-actions .btn{min-height:44px;font-size:14px;padding:10px 12px}
+  .admin .topbar .brand>div{display:none}
+  .intro{padding:24px 0 12px}
+  .intro h1{font-size:30px;line-height:1.12;margin:12px 0}
+  .lead{font-size:14px;line-height:1.6}
+  .filters{gap:12px;padding:12px 0 18px}
+  .sport-filters{flex-wrap:nowrap;max-width:100%;overflow-x:auto;padding:2px 0;scrollbar-width:none}
+  .sport-filters::-webkit-scrollbar{display:none}
+  .sport-button{flex:0 0 auto;min-height:44px;font-size:13px;padding:10px 14px}
+  .filter-tools{flex-wrap:nowrap;min-width:0;gap:8px}
+  .search-box{min-width:0;flex:1}
+  .search-box input{font-size:16px;min-height:44px}
+  .year-select{font-size:16px;min-height:44px;width:146px;min-width:0;max-width:48%;padding:10px 8px}
+  .tournament-card{min-height:250px;padding:18px 18px 0}
+  .card-emblem{margin:16px 0 12px}
+  .card-info p{font-size:13px}
+  .card-info .organizer{font-size:14px}
+  .card-info .venue{font-size:12px}
+  .card-info{padding-bottom:14px}
+  .card-foot{padding:10px 0}
+  .card-link{font-size:14px;min-height:44px}
+  .status{font-size:11px}
+  .login-card .field input{font-size:16px}
+}
+@media(max-width:360px){.topbar .brand>div{display:none}}
+@media(hover:none){.tournament-card:hover{transform:none;box-shadow:none}}
+@media(display-mode:standalone){.topbar [data-install]{display:none}}

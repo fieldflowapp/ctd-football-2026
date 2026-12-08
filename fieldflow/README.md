@@ -85,6 +85,13 @@ authentication, backend responses or live results. Public catalogue fallback is
 a snapshot of public metadata only. Admin updates never force-reload a result
 entry screen; the operator is offered an update after saving.
 
+Phone layouts use touch manipulation to avoid double-tap zoom while retaining
+intentional pinch zoom. Inputs use readable type and controls have larger touch
+targets. `app-layout.js` also applies these rules to same-origin tournament views;
+external Apps Script archives retain their own styles. The common viewer follows
+the usable viewport when the keyboard or browser toolbar changes its height,
+without resizing its layout during intentional magnification.
+
 Deploy this repository first so the vendored SDK is available, then deploy the
 CDA session bridge in `fieldflowapp/rugbytournaments`. Keep both repositories'
 deployments passing before announcing the central app.
@@ -97,6 +104,10 @@ deployments passing before announcing the central app.
 shared links, reloads, internal tabs and both admin assignment flows with mocked
 authentication and APIs. Set `FIELDFLOW_TEST_CHROMIUM` to a Chromium executable
 when the default Playwright browser is unavailable.
+
+`python tests/fieldflow_touch_browser.py` verifies phone widths, touch controls,
+focus, emulated magnification, usable-height changes and unsaved score entry.
+Device testing remains necessary for OS-specific keyboard and pinch behavior.
 
 Database checks must cover anonymous access; no assigned tournament; one CDA-only
 editor; a Football-only editor assigned to two tournaments; and owner access.

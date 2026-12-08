@@ -1,4 +1,7 @@
 import {attachTournamentNavigation} from './tournament-navigation.js';
+import {installAppViewport,applyTournamentLayout} from './app-layout.js';
+
+if(typeof window!=='undefined')installAppViewport(window);
 
 export const CONFIG = Object.freeze({
   url: 'https://qhsvvlcgwdmxxappplzh.supabase.co',
@@ -138,12 +141,15 @@ export function openFrame(t,admin=false,{push=true}={}) {
     const next=frame.cloneNode(false);
     next.title=`${admin?'Administración':'Torneo'} · ${t.name}`;
     next.src=target;next.dataset.slug=t.slug;
-    next.addEventListener('load',()=>attachTournamentNavigation(next,{admin}));
+    next.addEventListener('load',()=>{applyTournamentLayout(next);attachTournamentNavigation(next,{admin});});
     frame.replaceWith(next);frame=next;
     // Attach at DOM readiness, without waiting for images or videos to finish.
     const deadline=performance.now()+15000;
     function connectNavigation(){
-      if(next.isConnected && !attachTournamentNavigation(next,{admin}) && performance.now()<deadline)requestAnimationFrame(connectNavigation);
+      if(!next.isConnected)return;
+      const layoutReady=applyTournamentLayout(next);
+      const navigationReady=attachTournamentNavigation(next,{admin});
+      if((!layoutReady || !navigationReady) && performance.now()<deadline)requestAnimationFrame(connectNavigation);
     }
     connectNavigation();
   }
