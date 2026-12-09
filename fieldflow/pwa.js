@@ -1,3 +1,4 @@
+import {manageAppUpdates} from './updates.js';
 const admin=location.pathname.endsWith('/admin/') || location.pathname.endsWith('/admin/index.html');
 let offer=null;
 const installed=()=>matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
@@ -16,20 +17,6 @@ document.querySelector('[data-close-install]')?.addEventListener('click',()=>doc
 updateButtons();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(registration=>{
-    function activateUpdate(){
-      if(!registration.waiting)return;
-      if(!admin){registration.waiting.postMessage({type:'SKIP_WAITING'});return;}
-      if(document.getElementById('update-banner'))return;
-      const banner=document.createElement('aside');banner.id='update-banner';banner.className='notice';
-      banner.style.cssText='position:fixed;bottom:12px;left:12px;right:12px;z-index:1000;box-shadow:0 5px 30px #071d2d30;display:flex;gap:15px;align-items:center;justify-content:center;flex-wrap:wrap';
-      const text=document.createElement('span');text.textContent='Hay una actualización de FF Admin. Guarda tu trabajo antes de aplicarla.';
-      const button=document.createElement('button');button.className='btn primary';button.textContent='Actualizar app';
-      button.onclick=()=>{registration.waiting?.postMessage({type:'SKIP_WAITING'});navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});};
-      banner.append(text,button);document.body.append(banner);
-    }
-    activateUpdate();
-    registration.addEventListener('updatefound',()=>{const worker=registration.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed' && navigator.serviceWorker.controller)activateUpdate();});});
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden)registration.update().catch(()=>{});});
+    manageAppUpdates(registration,{admin});
   }).catch(()=>{});
-  if(!admin){let reloading=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloading){reloading=true;location.reload();}});}
 }

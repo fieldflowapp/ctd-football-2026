@@ -83,7 +83,11 @@ Do not promise silent OS-level replacement of previously installed apps.
 Service-worker caches are separately scoped and named. Neither worker caches
 authentication, backend responses or live results. Public catalogue fallback is
 a snapshot of public metadata only. Admin updates never force-reload a result
-entry screen; the operator is offered an update after saving.
+entry screen. Admin applies updates automatically on the tournament selector or
+an empty sign-in screen. Inside a tournament, an operator can update after saving
+or choose **Después**; returning to Torneos applies the pending version. Changes
+activated in another window never reload an open editor. `updates.js` listens for
+controller changes before activation and clears obsolete update prompts.
 
 Phone layouts use touch manipulation to avoid double-tap zoom while retaining
 intentional pinch zoom. Inputs use readable type and controls have larger touch
@@ -108,6 +112,10 @@ when the default Playwright browser is unavailable.
 `python tests/fieldflow_touch_browser.py` verifies phone widths, touch controls,
 focus, emulated magnification, usable-height changes and unsaved score entry.
 Device testing remains necessary for OS-specific keyboard and pinch behavior.
+
+`python tests/fieldflow_updates_browser.py` uses real service-worker registrations
+on localhost to verify upgrades, deferred score entry, multiple windows, first
+installation and partially completed sign-in. No live credentials or writes.
 
 Database checks must cover anonymous access; no assigned tournament; one CDA-only
 editor; a Football-only editor assigned to two tournaments; and owner access.
