@@ -67,7 +67,14 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 
 async function requireSession(){
   const {data:{session}}=await db.auth.getSession();
-  if(!session) location.href='./';
+  if(!session){ location.href='./'; return false; }
+  const {data:allowed,error}=await db.rpc('is_super_admin');
+  if(error || allowed!==true){
+    $('logoForm').hidden=true;
+    $('message').textContent='Shared logos can only be managed by the FieldFlow Super Admin.';
+    return false;
+  }
+  return true;
 }
 
 function publicUrl(asset){
@@ -94,6 +101,7 @@ async function loadAssets(){
 
 $('logoForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  if(!(await requireSession()))return;
   $('message').textContent='Uploading…';
 
   const file=$('file').files[0];
